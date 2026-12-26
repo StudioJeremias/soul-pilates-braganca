@@ -32,24 +32,9 @@ if(calmo)fim();else{const plano=innerWidth<700?.8:1;pose(LS,DEITADA,plano);const
 $("#logo").onclick=()=>{if(pronto&&performance.now()-toque>5000)toque=performance.now()};
 new IntersectionObserver(e=>vista=e[0].isIntersecting).observe(LS);
 
-/* Sou...: cada jeito é uma curva da mesma fita. Graus do pescoço até a ponta */
-const curva=(f,k=1)=>({A:F.th.map((_,i)=>f(i/(N-1))*Math.PI/180),b:1,k}),sobe=(s,a,b)=>{const u=Math.min(1,Math.max(0,(s-a)/(b-a)));return u*u*(3-2*u)};
-const LOGO={A:F.th,b:0,k:1},JEITOS={
-  "de começar":curva(s=>100+85*Math.pow(s,.65)),
-  "de recomeçar":curva(s=>122+58*sobe(s,0,.3)+360*sobe(s,.2,.9)),
-  "de alongar":curva(s=>166+16*s),
-  "de equilíbrio":curva(s=>90+62*Math.sin(2*Math.PI*s),.66),
-  "de calma":curva(s=>50+285*s)};
-const PS=$("#palco svg");let de=LOGO,para=LOGO,ini=-1e9,parado=true;
-const mistura=u=>{if(u>=1)return para;const m=(a,b)=>a+(b-a)*u;return{A:de.A.map((v,i)=>m(v,para.A[i])),b:m(de.b,para.b),k:m(de.k,para.k)}},passou=n=>suave(Math.min(1,Math.max(0,(n-ini)/1300)));
-const mostra=n=>{const u=calmo?1:passou(n),e=mistura(u);desenha(PS,e.A,e.b,e.k);parado=u>=1};
-const val=n=>{const r=$(`[name=${n}]:checked`);return r&&r.value};
-function monta(){const j=val("j"),h=val("t"),q=[j,h].filter(Boolean).join(" e ");$("#passo").textContent=`Sou ${q}.`;const m=`Olá! Sou ${q}. Quero marcar uma aula na Soul Pilates.`;liga($("#r-bt"),m);$("#r-msg").textContent=`Sua mensagem: “${m}”`}
-$$("[name=j]").forEach(r=>r.onchange=()=>{const n=performance.now();de=mistura(passou(n));para=JEITOS[r.value];ini=n;parado=false;monta()});$$("[name=t]").forEach(r=>r.onchange=monta);
-
 requestAnimationFrame(function quadro(n){
   if(pronto&&vista&&!calmo){const u=(n-toque)/1000;pose(LS,ERGUIDA,u<5?onda(u<2.4?u/2.4:(5-u)/2.6):.022*(1-Math.cos((n-pronto)/1000*.9)))}
-  if(!parado)mostra(n);requestAnimationFrame(quadro)});
+  requestAnimationFrame(quadro)});
 
 /* Aberto ou fechado agora, no horário de Bragança Paulista */
 const FERIADOS="01-01 04-21 05-01 09-07 10-12 11-02 11-15 11-20 12-25 2027-02-09 2027-03-26 2027-05-27 2028-02-29 2028-04-14 2028-06-15".split(" ");
@@ -62,3 +47,7 @@ function agora(d=new Date()){const p=Object.fromEntries(new Intl.DateTimeFormat(
 const teste=new URLSearchParams(location.search).get("quando"),poe=()=>{const a=agora(teste?new Date(teste+"-03:00"):undefined);$("#ag-t").textContent=a.t;$("#ag-s").textContent=a.s;$$("#dias li").forEach((l,i)=>l.classList.toggle("hoje",i==a.w))};window.__agora=agora;poe();setInterval(poe,60000);
 
 const olho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");olho.unobserve(e.target)}}),{threshold:.2});$$("[data-v]").forEach(e=>calmo?e.classList.add("v"):olho.observe(e));
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
